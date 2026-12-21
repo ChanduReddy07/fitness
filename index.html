@@ -124,7 +124,7 @@ input,textarea{width:100%;padding:12px;border:1.5px solid var(--bd);border-radiu
   <div id="nudge"></div>
   <div class="card"><h2>Logged today</h2><div class="today" id="today"></div></div>
   <div class="card"><h2 id="tt">Top performer</h2><div id="top"></div></div>
-  <div class="card"><h2>Leaderboard</h2><div class="mu" style="margin:-4px 0 6px">1 point each: workout (or a rest day, up to 2 a week) · home food · 10,000 steps · 7+ hrs sleep. Akki, from 24 Nov: rehab counts as workout, unlimited rest-day points, 1,500-step goal.</div><div id="lb"></div></div>
+  <div class="card"><h2>Leaderboard</h2><div class="mu" style="margin:-4px 0 6px">1 point each: workout (or a rest day, up to 2 a week) · home food · 10,000 steps · 7+ hrs sleep. Akki, from 24 Nov: rehab counts as workout, 1,500-step goal.</div><div id="lb"></div></div>
   <div class="card"><h2>Overall standings</h2>
     <div class="mseg" id="gmode"><button data-m="total" class="on">Total</button><button data-m="day">Per day</button><button data-m="rank">Rank</button></div>
     <div class="mu" id="gnote" style="margin:8px 0 4px"></div>
@@ -196,7 +196,7 @@ const INJ="2026-11-24",AKKI_STEPS=1500;
 const goal=(n,d)=>n==="Akki"&&d>=INJ?AKKI_STEPS:10000;
 const isW=a=>a==="gym"||a==="rehab";
 const monOf=d=>{const t=new Date(d+"T00:00:00");t.setDate(t.getDate()-(t.getDay()+6)%7);return fmt(t)};
-const restPt=(n,d)=>{if(n==="Akki"&&d>=INJ)return true;const m=monOf(d);let c=0;for(const x of days){if(x>=d)break;if(x>=m){const q=E[key(n,x)];if(q&&act(q)==="rest")c++}}return c<2};
+const restPt=(n,d)=>{const m=monOf(d);let c=0;for(const x of days){if(x>=d)break;if(x>=m){const q=E[key(n,x)];if(q&&act(q)==="rest")c++}}return c<2};
 const ptOf=(e,n,d)=>e?((isW(act(e))?1:(act(e)==="rest"&&restPt(n,d)?1:0))+(e.food?1:0)+(+e.steps>=goal(n,d)?1:0)+(+e.sleep>=7?1:0)):0;
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)};
 $("day").textContent=real<START?"Starts 10 Nov":"Day "+(days.indexOf(cur)+1)+" of "+days.length;
@@ -226,7 +226,7 @@ function stats(n){
   const mon=d=>{const t=new Date(d+"T00:00:00");t.setDate(t.getDate()-(t.getDay()+6)%7);return fmt(t)};
   const cw=mon(cur),W={},z0=()=>({g:0,r:0,ru:0,f:0,s:0,z:0});
   upto.forEach(d=>{const e=E[key(n,d)];if(!e)return;const k=mon(d),w=W[k]||(W[k]=z0()),a=act(e);
-    if(isW(a))w.g++;else if(a==="rest"){if(n==="Akki"&&d>=INJ)w.ru++;else w.r++}if(e.food)w.f++;if(+e.steps>=goal(n,d))w.s++;if(+e.sleep>=7)w.z++});
+    if(isW(a))w.g++;else if(a==="rest")w.r++;if(e.food)w.f++;if(+e.steps>=goal(n,d))w.s++;if(+e.sleep>=7)w.z++});
   let streak=0,foodS=0,walkS=0,sleepS=0;
   Object.values(W).forEach(w=>{streak+=w.g+Math.min(2,w.r)+w.ru;foodS+=w.f;walkS+=w.s;sleepS+=w.z});
   const c0=W[cw]||z0(),wk=[c0.g+Math.min(2,c0.r)+c0.ru,c0.f,c0.s,c0.z];
