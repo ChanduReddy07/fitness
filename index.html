@@ -377,14 +377,12 @@ function homeRearm(){["top","lb","gch","dsb","wtab","feed"].forEach(id=>rearm(rc
 /* ---------- awards: best among the squad, live ---------- */
 const wd=n=>upto.filter(d=>{const e=E[key(n,d)];return e&&isW(act(e))}).length;
 const CATS=[
- {id:"pts",ic:"👑",t:"Overall Champion",d:"Most total points",f:(S,B,n)=>S[n].pts,u:v=>v+" pts"},
  {id:"wk",ic:"💪",t:"Workout Warrior",d:"Most workout days",f:(S,B,n)=>wd(n),u:v=>v+" days"},
  {id:"st",ic:"🚶",t:"Step Master",d:"Most total steps",f:(S,B,n)=>S[n].stepTot,u:v=>v.toLocaleString()+" steps"},
  {id:"sl",ic:"😴",t:"Sleep Master",d:"Most total sleep",f:(S,B,n)=>S[n].sleepTot,u:v=>hm(v)},
  {id:"fd",ic:"🍱",t:"Home Chef",d:"Most home-food days",f:(S,B,n)=>S[n].food,u:v=>v+" days"},
  {id:"pf",ic:"⭐",t:"Perfect Days",d:"Most 4/4 days",f:(S,B,n)=>S[n].perfect,u:v=>v+" days"},
- {id:"lg",ic:"📅",t:"Most Consistent",d:"Most days logged",f:(S,B,n)=>S[n].logged,u:v=>v+" days"},
- {id:"dc",ic:"🥇",t:"Daily Champion",d:"Most top-performer days",f:(S,B,n)=>B[n].top,u:v=>v+" days"}
+ {id:"lg",ic:"📅",t:"Most Consistent",d:"Most days logged",f:(S,B,n)=>S[n].logged,u:v=>v+" days"}
 ];
 function board(){
   const S={};P.forEach(([n])=>S[n]=stats(n));const B=badges();
