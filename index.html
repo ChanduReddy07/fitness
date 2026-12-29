@@ -113,6 +113,8 @@ input,textarea{width:100%;padding:12px;border:1.5px solid var(--bd);border-radiu
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
 .warn{background:#fff3cd;color:#664d03;padding:12px;border-radius:12px;margin-bottom:12px;font-size:14px}
+
+.awardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.award{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;min-width:0}.award .ai{font-size:23px}.award h3{font:700 17px/1.15 var(--hd);margin:5px 0}.award .winner{font-weight:750;font-size:16px;margin-top:5px}.award .why{font-size:12px;color:var(--mu);margin-top:4px}.awardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.awardnote{background:var(--bg);border:1px dashed var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}.shout{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.shout:first-child{border-top:0}.shout .av2{flex:none}.shout b{display:block}.award .tag{display:inline-block;font-size:10px;border-radius:99px;padding:3px 7px;background:var(--bd);color:var(--mu);margin-top:6px}@media(max-width:390px){.awardgrid{grid-template-columns:1fr}}
 </style></head><body><div class="w">
 <header><h1>Squad Fitness Challenge</h1><div class="day" id="day"></div></header>
 <div id="warn"></div>
@@ -161,8 +163,13 @@ input,textarea{width:100%;padding:12px;border:1.5px solid var(--bd);border-radiu
   <div class="card"><h2>Sleep</h2><div class="mu tot" id="ztot"></div><div id="c3"></div></div>
   <div class="card"><h2>Calendar</h2><div class="mu" style="margin-bottom:6px">Darker green = more points (max 4) &nbsp;<span style="color:#e9a23b">■</span> logged, 0 points</div><div id="cal"></div></div>
 </section>
+<section class="pg" id="p3">
+<div class="card"><div class="awardhead"><h2 style="margin:0">🏆 Awards & Appreciation</h2><span class="tag" id="awardStatus">PROVISIONAL</span></div><div class="awardnote"><b id="awardTitle">50 Days. 5 Cousins. Countless Wins.</b><div class="mu" id="awardIntro" style="margin-top:5px">These are live standings, not final results. Every new log recalculates awards automatically.</div></div><div class="awardgrid" id="awardGrid"></div></div>
+<div class="card"><h2>💛 Everyone's moment</h2><div class="mu" style="margin:-4px 0 8px">A personal shout-out based on each person's strongest habit so far. This is appreciation, not a ranking.</div><div id="shoutouts"></div></div>
+<div class="card"><h2>🩹 A special note for Akki</h2><div class="mu">The ACL injury changed what training looked like, but it didn't erase the effort. Continuing with home food and staying part of the challenge through recovery deserves recognition in its own right. Rehab and the adjusted step goal are counted using the challenge's existing rules.</div></div>
+</section>
 </div>
-<nav><button id="n0" class="on">Home</button><button id="n1">Log</button><button id="n2">Progress</button></nav>
+<nav><button id="n0" class="on">Home</button><button id="n1">Log</button><button id="n2">Progress</button><button id="n3">🏆 Awards</button></nav>
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -399,7 +406,27 @@ function form(){
   $("steps").value=e&&e.steps?e.steps:"";setSleep(e&&e.sleep?+e.sleep:0);$("rem").value=e?e.remarks||"":"";
   $("del").style.display=e?"block":"none";preview();
 }
-function all(){home();prog();homeRearm()}
+
+function awards(){
+ const names=P.map(x=>x[0]),final=real>END,eligible=upto.filter(d=>d<=cur),logged=n=>eligible.filter(d=>E[key(n,d)]);
+ const metric=(n,t,ds=eligible)=>ds.filter(d=>{const e=E[key(n,d)];if(!e)return false;if(t==="food")return !!e.food;if(t==="workout")return isW(act(e));if(t==="steps")return +e.steps>=goal(n,d);if(t==="sleep")return +e.sleep>=7;return false}).length;
+ const A=[
+ {i:"👑",t:"Overall Champion",d:"Most total challenge points",v:n=>stats(n).pts,f:v=>v+" points"},
+ {i:"🍱",t:"Home Food Legend",d:"Most days choosing home food",v:n=>metric(n,"food"),f:v=>v+" days"},
+ {i:"💪",t:"Workout Warrior",d:"Workout and rehab days",v:n=>metric(n,"workout"),f:v=>v+" days"},
+ {i:"🚶",t:"Step Machine",d:"Days reaching personal step goal",v:n=>metric(n,"steps"),f:v=>v+" days"},
+ {i:"😴",t:"Sleep Superstar",d:"Nights with 7+ hours",v:n=>metric(n,"sleep"),f:v=>v+" nights"},
+ {i:"🌟",t:"All-Rounder",d:"Best average across four habits",v:n=>{const l=logged(n).length;return l?Math.round((metric(n,"food")+metric(n,"workout")+metric(n,"steps")+metric(n,"sleep"))/l*25):0},f:v=>v+"% balance"},
+ {i:"🔥",t:"Comeback Champion",d:"Best average points in the final 7 days",v:n=>{const ds=eligible.slice(-7),l=ds.filter(d=>E[key(n,d)]);return l.length?Math.round(l.reduce((a,d)=>a+ptOf(E[key(n,d)],n,d),0)/l.length*100)/100:0},f:v=>v.toFixed(2)+" pts / logged day"}
+ ];
+ const cards=A.map(a=>{const v=names.map(n=>({n,x:a.v(n)})),m=Math.max(0,...v.map(x=>x.x));return {...a,m,w:v.filter(x=>x.x===m&&m>0)}});
+ $("awardStatus").textContent=final?"FINAL RESULTS":"LIVE · PROVISIONAL";
+ $("awardTitle").textContent=final?"The challenge is complete — let's celebrate every win!":"50 Days. 5 Cousins. Countless Wins.";
+ $("awardIntro").textContent=final?"Final awards use all entries through 31 December 2026. Ties are celebrated together.":"Standings recalculate whenever Firebase syncs a new entry. The final two days can still change the winners; ties are shared.";
+ $("awardGrid").innerHTML=cards.map(a=>'<div class="award"><div class="ai">'+a.i+'</div><h3>'+a.t+'</h3><div class="winner">'+(a.w.length?a.w.map(x=>esc(x.n)).join(" & "):"—")+'</div><div class="why">'+a.d+'</div><span class="tag">'+(a.m?a.f(a.m):"No qualifying logs yet")+(a.w.length>1?" · shared":"")+'</span></div>').join("");
+ $("shoutouts").innerHTML=names.map(n=>{const c=col(n),l=logged(n).length,cats=[["🍱 Home food",metric(n,"food")],["💪 Workout / rehab",metric(n,"workout")],["🚶 Step goals",metric(n,"steps")],["😴 7h+ sleep",metric(n,"sleep")]];cats.sort((a,b)=>b[1]-a[1]);const b=cats[0];let msg=l?b[0]+": "+b[1]+" days logged. "+(b[1]?"That effort deserves a cheer!":"Every entry is part of showing up."):"Your challenge story matters too — here's to the days you showed up.";if(n==="Akki")msg+=" Keeping home food going while navigating ACL recovery is a win beyond the scoreboard.";return '<div class="shout"><div class="av2'+ij(n)+'" style="'+avA(n,c)+'">'+avT(n)+'</div><div><b>'+esc(n)+ic(n)+'</b><div class="mu">'+msg+'</div></div></div>'}).join("");
+}
+function all(){home();prog();awards();homeRearm()}
 
 /* ---------- events ---------- */
 $("who").innerHTML=P.map(([n])=>`<button class="chip">${n}</button>`).join("");
@@ -409,8 +436,8 @@ document.querySelectorAll("#fo button").forEach(b=>b.onclick=()=>{fo=+b.dataset.
 $("steps").oninput=$("sh").oninput=$("sm").oninput=preview;
 const di=$("date");di.min=START;di.max=END;di.value=cur;di.onchange=form;
 document.querySelectorAll("#dq .chip").forEach(b=>b.onclick=()=>{const t=new Date();t.setDate(t.getDate()-(+b.dataset.o));let v=fmt(t);v=v<START?START:v>END?END:v;di.value=v;form()});
-function tab(i){[0,1,2].forEach(k=>{$("p"+k).classList.toggle("on",k===i);$("n"+k).classList.toggle("on",k===i)});if(i===1)form();if(i===2)prog();if(i===0)homeRearm();window.scrollTo(0,0)}
-[0,1,2].forEach(i=>$("n"+i).onclick=()=>tab(i));
+function tab(i){[0,1,2,3].forEach(k=>{$("p"+k).classList.toggle("on",k===i);$("n"+k).classList.toggle("on",k===i)});if(i===1)form();if(i===2)prog();if(i===3)awards();if(i===0)homeRearm();window.scrollTo(0,0)}
+[0,1,2,3].forEach(i=>$("n"+i).onclick=()=>tab(i));
 $("save").onclick=async()=>{
   if(!who)return toast("Choose your name first");
   const d=di.value;if(!d||d<START||d>END)return toast("Pick a date from 10 Nov to 31 Dec");
