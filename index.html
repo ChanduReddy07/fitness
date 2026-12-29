@@ -115,7 +115,7 @@ input,textarea{width:100%;padding:12px;border:1.5px solid var(--bd);border-radiu
 .warn{background:#fff3cd;color:#664d03;padding:12px;border-radius:12px;margin-bottom:12px;font-size:14px}
 
 .awardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.award{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;min-width:0}.award .ai{font-size:23px}.award h3{font:700 17px/1.15 var(--hd);margin:5px 0}.award .winner{font-weight:750;font-size:16px;margin-top:5px}.award .why{font-size:12px;color:var(--mu);margin-top:4px}.awardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.awardnote{background:var(--bg);border:1px dashed var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}.shout{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.shout:first-child{border-top:0}.shout .av2{flex:none}.shout b{display:block}.award .tag{display:inline-block;font-size:10px;border-radius:99px;padding:3px 7px;background:var(--bd);color:var(--mu);margin-top:6px}@media(max-width:390px){.awardgrid{grid-template-columns:1fr}}
-</style></head><body><div class="w">
+.personal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.personal-award{position:relative;overflow:hidden;text-align:center;background:var(--bg);border:1px solid var(--bd);border-radius:13px;padding:13px 9px;animation:pop .65s both}.personal-award::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(242,169,0,.18) 50%,transparent 65%);background-size:200% 100%;animation:shine 3s linear infinite;pointer-events:none}.personal-award .pa-icon{font-size:30px;display:block;animation:bob 1.8s ease-in-out infinite}.personal-award h3{font:700 18px var(--hd);margin:5px 0}.personal-award b{display:block;font-size:14px}.personal-award .mu{font-size:11px;margin-top:4px}.personal-award .pa-ribbon{display:inline-block;margin-top:7px;padding:3px 8px;border-radius:99px;background:var(--card);border:1px solid var(--bd);font-size:10px;color:var(--mu)}@media(max-width:380px){.personal-grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.personal-award,.personal-award::after,.personal-award .pa-icon{animation:none!important}}</style></head><body><div class="w">
 <header><h1>Squad Fitness Challenge</h1><div class="day" id="day"></div></header>
 <div id="warn"></div>
 
@@ -165,6 +165,7 @@ input,textarea{width:100%;padding:12px;border:1.5px solid var(--bd);border-radiu
 </section>
 <section class="pg" id="p3">
 <div class="card"><div class="awardhead"><h2 style="margin:0">🏆 Awards & Appreciation</h2><span class="tag" id="awardStatus">PROVISIONAL</span></div><div class="awardnote"><b id="awardTitle">50 Days. 5 Cousins. Countless Wins.</b><div class="mu" id="awardIntro" style="margin-top:5px">These are live standings, not final results. Every new log recalculates awards automatically.</div></div><div class="awardgrid" id="awardGrid"></div></div>
+<div class="card"><h2>🎖️ A special award for every cousin</h2><div class="mu" style="margin:-4px 0 10px">Every person receives their own award. These are individual celebrations — nobody is left out, and no one needs to beat anyone else to earn one.</div><div class="personal-grid" id="personalAwards"></div></div>
 <div class="card"><h2>💛 Everyone's moment</h2><div class="mu" style="margin:-4px 0 8px">A personal shout-out based on each person's strongest habit so far. This is appreciation, not a ranking.</div><div id="shoutouts"></div></div>
 <div class="card"><h2>🩹 A special note for Akki</h2><div class="mu">The ACL injury changed what training looked like, but it didn't erase the effort. Continuing with home food and staying part of the challenge through recovery deserves recognition in its own right. Rehab and the adjusted step goal are counted using the challenge's existing rules.</div></div>
 </section>
@@ -424,6 +425,14 @@ function awards(){
  $("awardTitle").textContent=final?"The challenge is complete — let's celebrate every win!":"50 Days. 5 Cousins. Countless Wins.";
  $("awardIntro").textContent=final?"Final awards use all entries through 31 December 2026. Ties are celebrated together.":"Standings recalculate whenever Firebase syncs a new entry. The final two days can still change the winners; ties are shared.";
  $("awardGrid").innerHTML=cards.map(a=>'<div class="award"><div class="ai">'+a.i+'</div><h3>'+a.t+'</h3><div class="winner">'+(a.w.length?a.w.map(x=>esc(x.n)).join(" & "):"—")+'</div><div class="why">'+a.d+'</div><span class="tag">'+(a.m?a.f(a.m):"No qualifying logs yet")+(a.w.length>1?" · shared":"")+'</span></div>').join("");
+ const personal=names.map((n,i)=>{
+ const l=logged(n).length;
+ const cats=[{v:metric(n,"food"),i:"🍱",t:"Home Food Hero",d:"For making thoughtful food choices"},{v:metric(n,"workout"),i:"💪",t:"Strength & Consistency Star",d:"For every workout or rehab effort"},{v:metric(n,"steps"),i:"🚶",t:"Step Goal Champion",d:"For reaching personal step goals"},{v:metric(n,"sleep"),i:"😴",t:"Rest & Recovery Star",d:"For prioritising quality sleep"}];
+ cats.sort((a,b)=>b.v-a.v);
+ const a=l&&cats[0].v>0?cats[0]:{i:"🌟",t:"Squad Spirit Award",d:"For being part of the journey and showing up"};
+ return '<div class="personal-award" style="animation-delay:'+(i*120)+'ms"><span class="pa-icon">'+a.i+'</span><h3>'+esc(n)+'</h3><b>'+a.t+'</b><div class="mu">'+a.d+'</div><span class="pa-ribbon">'+(l?l+" logged day"+(l===1?"":"s"):"Award reserved — keep going!")+'</span></div>';
+ }).join("");
+ $("personalAwards").innerHTML=personal;
  $("shoutouts").innerHTML=names.map(n=>{const c=col(n),l=logged(n).length,cats=[["🍱 Home food",metric(n,"food")],["💪 Workout / rehab",metric(n,"workout")],["🚶 Step goals",metric(n,"steps")],["😴 7h+ sleep",metric(n,"sleep")]];cats.sort((a,b)=>b[1]-a[1]);const b=cats[0];let msg=l?b[0]+": "+b[1]+" days logged. "+(b[1]?"That effort deserves a cheer!":"Every entry is part of showing up."):"Your challenge story matters too — here's to the days you showed up.";if(n==="Akki")msg+=" Keeping home food going while navigating ACL recovery is a win beyond the scoreboard.";return '<div class="shout"><div class="av2'+ij(n)+'" style="'+avA(n,c)+'">'+avT(n)+'</div><div><b>'+esc(n)+ic(n)+'</b><div class="mu">'+msg+'</div></div></div>'}).join("");
 }
 function all(){home();prog();awards();homeRearm()}
@@ -436,7 +445,7 @@ document.querySelectorAll("#fo button").forEach(b=>b.onclick=()=>{fo=+b.dataset.
 $("steps").oninput=$("sh").oninput=$("sm").oninput=preview;
 const di=$("date");di.min=START;di.max=END;di.value=cur;di.onchange=form;
 document.querySelectorAll("#dq .chip").forEach(b=>b.onclick=()=>{const t=new Date();t.setDate(t.getDate()-(+b.dataset.o));let v=fmt(t);v=v<START?START:v>END?END:v;di.value=v;form()});
-function tab(i){[0,1,2,3].forEach(k=>{$("p"+k).classList.toggle("on",k===i);$("n"+k).classList.toggle("on",k===i)});if(i===1)form();if(i===2)prog();if(i===3)awards();if(i===0)homeRearm();window.scrollTo(0,0)}
+function tab(i){[0,1,2,3].forEach(k=>{$("p"+k).classList.toggle("on",k===i);$("n"+k).classList.toggle("on",k===i)});if(i===1)form();if(i===2)prog();if(i===3){awards();if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)burst();}if(i===0)homeRearm();window.scrollTo(0,0)}
 [0,1,2,3].forEach(i=>$("n"+i).onclick=()=>tab(i));
 $("save").onclick=async()=>{
   if(!who)return toast("Choose your name first");
